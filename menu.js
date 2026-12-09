@@ -139,12 +139,37 @@ function about() {
 }
 function home() { cat = ""; $("#q").value = ""; $("#vg").checked = false; render(); scrollTo({ top: 0, behavior: "smooth" }); }
 
+
+/* ===== Add-to-cart animation: the dish hops up, then drops into the cart ===== */
+function fly(btn) {
+  const dish = btn.closest(".dish"); if (!dish || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const im = dish.querySelector(".ph img"), em = dish.querySelector(".ph .em"), r = btn.getBoundingClientRect();
+  const sx = r.left + r.width / 2, sy = r.top + r.height / 2, src = im && im.currentSrc, ico = em ? em.textContent : "🍽️";
+  requestAnimationFrame(() => {                                  // wait for render(), so the cart bar exists
+    const tg = $("#bar:not([hidden]) button") || $(".pill[data-act=cart]"); if (!tg) return;
+    const t = tg.getBoundingClientRect(), dx = t.left + 40 - sx, dy = t.top + t.height / 2 - sy, S = 56;
+    const o = document.createElement("div");
+    o.setAttribute("aria-hidden", "true");
+    o.style.cssText = `position:fixed;left:${sx - S / 2}px;top:${sy - S / 2}px;width:${S}px;height:${S}px;border-radius:50%;z-index:80;pointer-events:none;display:grid;place-items:center;font-size:28px;background:#14303a ${src ? `url(${src}) center/cover` : ""};box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 0 3px rgba(216,184,114,.85)`;
+    if (!src) o.textContent = ico; document.body.append(o);
+    const peak = Math.min(dy, 0) - 90;
+    const a = o.animate([
+      { transform: "translate(0,0) scale(.6)", opacity: 0, easing: "cubic-bezier(.2,.9,.3,1)" },
+      { transform: `translate(${dx * .35}px,${peak}px) scale(1.12)`, opacity: 1, offset: .42, easing: "cubic-bezier(.55,0,.9,.5)" },
+      { transform: `translate(${dx}px,${dy}px) scale(.28)`, opacity: .85 }
+    ], { duration: 780, fill: "forwards" });
+    a.onfinish = () => { o.remove();
+      tg.animate([{ transform: "scale(1)" }, { transform: "scale(1.07)", offset: .4 }, { transform: "scale(.98)", offset: .7 }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+      const h = $(".pill[data-act=cart]"); if (h) h.animate([{ transform: "scale(1)" }, { transform: "scale(1.2) rotate(-8deg)" }, { transform: "scale(1)" }], { duration: 380 }); };
+  });
+}
+
 /* ===== Events ===== */
 function step(id, d) { cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id]; render(); if ($("#sheet").classList.contains("show") && $("#ot")) cartView(); }
 document.addEventListener("click", e => {
   const b = e.target.closest("button, .dim"); if (!b) return; const d = b.dataset;
   if (b.closest("#drawer") && d.act !== "menu") document.body.classList.remove("dopen");   // close the side menu after a choice
-  if (d.inc) step(d.inc, 1); else if (d.dec) step(d.dec, -1);
+  if (d.inc) { fly(b); step(d.inc, 1); } else if (d.dec) step(d.dec, -1);
   else if (d.cat !== undefined) { cat = d.cat; render(); }
   else if (d.act === "scan") scan(); else if (d.act === "cart") cartView(); else if (d.act === "place") place();
   else if (d.act === "menu") document.body.classList.toggle("dopen"); else if (d.act === "home") home(); else if (d.act === "about") about();

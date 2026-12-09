@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spice Garden – Fire, saffron and slow cooking in Bengaluru</title>
+<meta name="claude:search" content="Immersive landing page for Spice Garden, an Indian restaurant on MG Road, Bengaluru. Features a 3D tilting hero plate over a drifting ember field, signature dishes, a parallax story, hours and a link to order from the table menu. Dark monsoon-indigo look with saffron and chilli glow.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0c1b20;--ink2:#14303a;--sf:#d8b872;--ch:#5e9482;--cd:#8fb59a;--cr:#efe8da;--mu:#9fb2b3;--ease:cubic-bezier(.2,.8,.2,1);--px:max(22px,calc((100vw - 1180px)/2));box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--ink);color:var(--cr);font:16px/1.6 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--sf);outline-offset:3px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:300;line-height:1.02;letter-spacing:-.025em}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.glow{position:fixed;width:520px;height:520px;left:-260px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(216,184,114,.16),transparent 65%);z-index:1;pointer-events:none;will-change:transform}
+body:after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+section,nav,footer{position:relative;z-index:2}
+/* nav */
+nav{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(940px,calc(100% - 28px));z-index:40;display:flex;align-items:center;gap:18px;padding:10px 12px 10px 22px;border-radius:60px;background:rgba(20,48,58,.42);border:1px solid rgba(243,233,216,.14);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+nav b{font:600 20px Fraunces,serif;letter-spacing:-.02em;flex:1}
+nav a.l{font-size:14px;color:var(--mu);transition:color .25s}nav a.l:hover{color:var(--cr)}
+.cta{display:inline-flex;align-items:center;gap:10px;padding:12px 24px;border-radius:40px;font-weight:500;color:#1a0f05;background:linear-gradient(120deg,#f1dcae,var(--sf) 45%,#b9935a);box-shadow:0 10px 30px rgba(216,184,114,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .35s var(--ease),box-shadow .35s}
+.cta:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 18px 44px rgba(216,184,114,.5),inset 0 1px 0 rgba(255,255,255,.5)}
+.cta.sm{padding:9px 18px;font-size:14px}
+.ghost{padding:12px 24px;border-radius:40px;border:1px solid rgba(243,233,216,.28);transition:background .3s,border-color .3s}.ghost:hover{background:rgba(243,233,216,.08);border-color:var(--cr)}
+@media(max-width:700px){nav a.l{display:none}}
+/* hero */
+.hero{min-height:100svh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;padding:120px var(--px) 70px}
+.hero h1{font-size:clamp(52px,8.4vw,128px);font-weight:300}
+.hero h1 i{font-style:italic;font-weight:300;background:linear-gradient(100deg,var(--sf),var(--ch) 70%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.08em}
+.hero h1 span em{display:block;font-style:inherit;transform:translateY(110%);animation:up 1.2s var(--ease) forwards}
+.hero h1 span:nth-child(2) em{animation-delay:.12s}.hero h1 span:nth-child(3) em{animation-delay:.24s}
+@keyframes up{to{transform:none}}
+.hero p{max-width:420px;color:var(--mu);margin:28px 0 34px;opacity:0;animation:fade 1s .7s forwards}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s forwards}
+@keyframes fade{to{opacity:1}}
+.stage{perspective:1100px;display:grid;place-items:center;height:min(560px,80vw)}
+.plate{position:relative;width:min(470px,86vw);aspect-ratio:1;transform-style:preserve-3d;transition:transform .25s ease-out;opacity:0;animation:fade 1.4s .3s forwards}
+.plate>*{position:absolute;border-radius:50%}
+.p1{inset:0;background:conic-gradient(from 210deg,#244650,#0e2127 25%,#3a6a74 50%,#0e2127 75%,#244650);box-shadow:0 70px 90px -20px rgba(0,0,0,.75),inset 0 2px 0 rgba(255,255,255,.18),inset 0 -12px 30px rgba(0,0,0,.6)}
+.p2{inset:7%;background:radial-gradient(circle at 32% 26%,#1f4651,#0c1b20 70%);box-shadow:inset 0 8px 24px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.1);transform:translateZ(14px)}
+.p3{inset:15%;transform:translateZ(34px);background:radial-gradient(circle at 38% 30%,#ffb04d,#e0561f 38%,#8d1f12 72%,#4a0d0a);box-shadow:0 18px 40px rgba(94,148,130,.45),inset 0 -14px 28px rgba(60,5,0,.6),inset 0 10px 22px rgba(255,214,150,.5)}
+.p3:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 70% 70%,rgba(255,255,255,.14),transparent 40%),repeating-radial-gradient(circle at 50% 50%,transparent 0 9px,rgba(255,200,120,.07) 10px 11px)}
+.p4{inset:36%;transform:translateZ(60px);background:radial-gradient(circle at 40% 30%,#fff4dc,#f3d9a3 55%,#c89a4a);box-shadow:0 14px 26px rgba(0,0,0,.45),inset 0 -6px 12px rgba(140,90,20,.5)}
+.sp{width:16px;height:16px;background:radial-gradient(circle at 35% 30%,#a9d08b,#3f6b2a);box-shadow:0 8px 12px rgba(0,0,0,.5)}
+.sp.b{width:22px;height:22px;background:radial-gradient(circle at 35% 30%,#ff9d6b,#a21d10)}
+.ring{inset:-9%;border:1px dashed rgba(216,184,114,.35);transform:translateZ(-30px);animation:spin 50s linear infinite}
+@keyframes spin{to{transform:translateZ(-30px) rotate(360deg)}}
+.steam{left:40%;bottom:50%;width:90px;height:230px;border-radius:50%;filter:blur(22px);background:linear-gradient(to top,rgba(255,220,170,.4),transparent);transform:translateZ(90px);animation:steam 5s ease-in-out infinite}
+.steam+.steam{left:55%;animation-delay:2.2s;width:70px}
+@keyframes steam{0%,100%{transform:translateZ(90px) translateY(20px) scaleX(.8);opacity:.2}50%{transform:translateZ(90px) translateY(-30px) scaleX(1.2);opacity:.65}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:110px}.stage{order:-1;height:340px}.plate{width:300px}}
+/* marquee */
+.mq{overflow:hidden;border-block:1px solid rgba(243,233,216,.1);padding:22px 0;background:rgba(20,48,58,.35)}
+.mq div{display:flex;gap:56px;width:max-content;animation:mq 38s linear infinite;font:italic 300 clamp(28px,4vw,48px) Fraunces,serif;color:rgba(243,233,216,.55)}
+.mq span:nth-child(3n+1){color:var(--sf)}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* dishes */
+.dishes{padding:150px var(--px) 100px}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:64px}
+.hd h2{font-size:clamp(40px,6vw,86px);max-width:760px}
+.hd p{max-width:320px;color:var(--mu)}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.dc{position:relative;padding:22px 22px 26px;border-radius:30px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(243,233,216,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transform-style:preserve-3d;transition:transform .3s ease-out,border-color .4s;overflow:hidden}
+.dc:before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(216,184,114,.2),transparent 55%);opacity:0;transition:opacity .4s}
+.dc:hover{border-color:rgba(216,184,114,.5)}.dc:hover:before{opacity:1}
+.bowl{position:relative;height:210px;display:grid;place-items:center;transform:translateZ(40px)}
+.bowl i{display:block;width:170px;height:170px;border-radius:50%;background:var(--c);box-shadow:inset 0 -16px 30px rgba(0,0,0,.45),inset 0 12px 24px rgba(255,255,255,.28),0 30px 40px -8px rgba(0,0,0,.6),0 0 0 9px rgba(255,255,255,.07),0 0 0 10px rgba(255,255,255,.1);transition:transform .6s var(--ease)}
+.bowl img{position:absolute;width:178px;height:178px;border-radius:50%;object-fit:cover;box-shadow:0 30px 40px -8px rgba(0,0,0,.6),0 0 0 9px rgba(255,255,255,.08);transition:transform .6s var(--ease)}
+.dc:hover .bowl img{transform:scale(1.1) rotate(6deg)}
+.dc:hover .bowl i{transform:scale(1.07) rotate(8deg)}
+.dc h3{font-size:30px;margin:12px 0 6px;font-weight:600}
+.dc p{color:var(--mu);font-size:14.5px;min-height:46px}
+.dc b{display:block;margin-top:18px;font:300 28px Fraunces,serif;color:var(--sf)}
+.dc:nth-child(2),.dc:nth-child(5){margin-top:40px}
+@media(max-width:900px){.dg{grid-template-columns:1fr 1fr}.dc:nth-child(2),.dc:nth-child(5){margin-top:0}}
+@media(max-width:600px){.dg{grid-template-columns:1fr}}
+/* story */
+.story{padding:140px var(--px);display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.story h2{font-size:clamp(40px,5.4vw,78px)}
+.story p{color:var(--mu);margin-top:26px;max-width:460px}
+.vis{position:relative;height:560px}
+.sl{position:absolute;border-radius:38px;border:1px solid rgba(243,233,216,.16);box-shadow:0 40px 70px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18);will-change:transform}
+.sl.a{inset:0 22% 18% 0;background:radial-gradient(circle at 30% 25%,#ffc46d,#e0561f 45%,#5a0f0a)}
+.sl.b{inset:30% 0 0 30%;background:radial-gradient(circle at 70% 20%,#a9d08b,#2f5a2a 55%,#0f2a1c)}
+.sl.c{left:8%;bottom:6%;width:44%;height:36%;background:rgba(20,48,58,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:22px;display:flex;flex-direction:column;justify-content:flex-end}
+.sl.c b{font:300 52px/1 Fraunces,serif;color:var(--sf)}.sl.c span{font-size:13px;color:var(--mu)}
+@media(max-width:860px){.story{grid-template-columns:1fr}.vis{height:420px}}
+/* visit */
+.visit{margin:60px var(--px) 120px;padding:clamp(34px,6vw,84px);border-radius:44px;text-align:center;background:radial-gradient(900px circle at 50% 120%,rgba(94,148,130,.5),transparent 60%),radial-gradient(700px circle at 10% -20%,rgba(216,184,114,.3),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02));border:1px solid rgba(243,233,216,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.visit h2{font-size:clamp(40px,7vw,100px)}
+.visit p{color:var(--mu);margin:22px auto 34px;max-width:480px}
+.visit .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+footer{padding:0 var(--px) 50px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--mu);font-size:14px}
+footer a:hover{color:var(--cr)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}.rv.in{opacity:1;transform:none}
+.dc.in{transition:opacity 1s var(--ease),transform .3s ease-out,border-color .4s}
+#pg{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--cd),var(--sf),var(--ch));z-index:60}
+.cats{padding:40px var(--px) 120px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.cg a{display:flex;flex-direction:column;gap:14px;padding:22px 20px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.015));border:1px solid rgba(243,233,216,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:600 20px/1.15 Fraunces,serif;transition:transform .4s var(--ease),border-color .3s,background .3s}
+.cg a span{font-size:34px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));transition:transform .5s var(--ease)}
+.cg a:hover{transform:translateY(-8px);border-color:rgba(216,184,114,.55);background:rgba(216,184,114,.08)}.cg a:hover span{transform:scale(1.2) rotate(-8deg)}
+.cg small{font:400 13px "DM Sans",sans-serif;color:var(--mu)}
+nav b{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1 span em{transform:none}.hero p,.hero .row,.plate{opacity:1}.rv{opacity:1;transform:none}.mq div{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas><div class="glow" id="glow" aria-hidden="true"></div>
+<div id="pg" aria-hidden="true"></div>
+<nav><b>Spice Garden</b><a class="l" href="#dishes">Signatures</a><a class="l" href="#story">Our fire</a><a class="l" href="#visit">Visit</a><a class="cta sm" href="menu.html">Order from table</a></nav>
+
+<section class="hero">
+  <div>
+    <h1><span><em>Slow fire,</em></span><span><em><i>saffron</i> light,</em></span><span><em>one long table.</em></span></h1>
+    <p>Tandoor smoke, hand-ground masalas and gravies that simmer until they listen. MG Road, Bengaluru.</p>
+    <div class="row"><a class="cta" href="menu.html">Open the menu</a><a class="ghost" href="#dishes">Meet the signatures</a></div>
+  </div>
+  <div class="stage"><div class="plate" id="plate">
+    <div class="ring"></div><div class="p1"></div><div class="p2"></div><div class="p3"></div><div class="p4"></div>
+    <div class="sp" style="left:30%;top:28%;transform:translateZ(72px)"></div><div class="sp b" style="left:62%;top:34%;transform:translateZ(76px)"></div>
+    <div class="sp" style="left:58%;top:66%;transform:translateZ(70px)"></div><div class="sp b" style="left:34%;top:62%;transform:translateZ(78px)"></div>
+    <div class="steam"></div><div class="steam"></div>
+  </div></div>
+</section>
+
+<div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+<section class="dishes" id="dishes">
+  <div class="hd rv"><h2>Six plates guests keep coming back for.</h2><p>Prices as served at the table. Every dish can be ordered straight from your phone.</p></div>
+  <div class="dg">
+    <article class="dc rv"><div class="bowl"><i style="--c:radial-gradient(circle at 35% 30%,#ffb35c,#d9561c 50%,#7a1c0b)"></i><img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=520&q=75" alt="Paneer Tikka" loading="lazy" onerror="this.remove()"></div><h3>Paneer Tikka</h3><p>Smoky grilled cottage cheese, charred at the edges.</p><b>₹249</b></article>
+    <article class="dc rv"><div class="bowl"><i style="--c:radial-gradient(circle at 35% 30%,#ff9a55,#c8321f 50%,#5e0f0a)"></i><img src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=520&q=75" alt="Butter Chicken" loading="lazy" onerror="this.remove()"></div><h3>Butter Chicken</h3><p>Creamy tomato gravy with tender chicken.</p><b>₹349</b></article>
+    <article class="dc rv"><div class="bowl"><i style="--c:radial-gradient(circle at 35% 30%,#8a5a3a,#3d1f12 55%,#160803)"></i><img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=520&q=75" alt="Dal Makhani" loading="lazy" onerror="this.remove()"></div><h3>Dal Makhani</h3><p>Black lentils, slow-cooked through the night.</p><b>₹229</b></article>
+    <article class="dc rv"><div class="bowl"><i style="--c:radial-gradient(circle at 35% 30%,#ff7a4d,#b4180f 52%,#4a0705)"></i><img src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=520&q=75" alt="Chilli Chicken" loading="lazy" onerror="this.remove()"></div><h3>Chilli Chicken</h3><p>Spicy Indo-Chinese chicken, wok-tossed hot.</p><b>₹279</b></article>
+    <article class="dc rv"><div class="bowl"><i style="--c:radial-gradient(circle at 35% 30%,#ffe08a,#d8b872 50%,#a9601b)"></i><img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=520&q=75" alt="Mango Lassi" loading="lazy" onerror="this.remove()"></div><h3>Mango Lassi</h3><p>Thick, chilled yogurt drink.</p><b>₹99</b></article>
+    <article class="dc rv"><div class="bowl"><i style="--c:radial-gradient(circle at 35% 30%,#d98a4a,#8a3a14 55%,#3a1306)"></i><img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=520&q=75" alt="Gulab Jamun" loading="lazy" onerror="this.remove()"></div><h3>Gulab Jamun</h3><p>Soft milk dumplings in warm syrup.</p><b>₹99</b></article>
+  </div>
+</section>
+
+<section class="cats" id="cats">
+  <div class="hd rv"><h2>Seven ways to begin.</h2><p>Tap a category to jump straight into the menu.</p></div>
+  <div class="cg">
+    <a class="rv" href="menu.html"><span>🥗</span>Starters<small>Light, smoky, shared</small></a>
+    <a class="rv" href="menu.html"><span>🍛</span>Main Course<small>Rich and slow-cooked</small></a>
+    <a class="rv" href="menu.html"><span>🍲</span>Indian<small>Home-style classics</small></a>
+    <a class="rv" href="menu.html"><span>🥡</span>Chinese<small>Wok-fired favourites</small></a>
+    <a class="rv" href="menu.html"><span>🍕</span>Pizza &amp; Burgers<small>Cheesy, loaded</small></a>
+    <a class="rv" href="menu.html"><span>🍰</span>Desserts<small>Warm and sweet</small></a>
+    <a class="rv" href="menu.html"><span>🥤</span>Beverages<small>Chilled and creamy</small></a>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="rv"><h2>Heat is an ingredient. We treat it like one.</h2><p>Our tandoor is lit before the first guest arrives and stays lit until the last order leaves. Spices are toasted in small batches, so every plate smells like the kitchen it came from.</p></div>
+  <div class="vis rv"><div class="sl a" data-s=".06"></div><div class="sl b" data-s="-.05"></div><div class="sl c" data-s=".1"><b>10:00–23:00</b><span>Open every day</span></div></div>
+</section>
+
+<section class="visit rv" id="visit">
+  <h2>Your table is warm.</h2>
+  <p>12 MG Road, Bengaluru. Scan the code on your table, or open the menu now and order from wherever you are seated.</p>
+  <div class="row"><a class="cta" href="menu.html">Order from your table</a><a class="ghost" href="tel:+919876543210">Call +91 98765 43210</a></div>
+</section>
+<footer><span>© Spice Garden · hello@spicegarden.com</span><a href="index.html">Admin dashboard</a></footer>
+
+<script>
+(function(){
+"use strict";
+var red=matchMedia("(prefers-reduced-motion:reduce)").matches,mx=innerWidth/2,my=innerHeight/2,cx=mx,cy=my;
+var words=["Tandoor","Saffron","Cardamom","Dal Makhani","Chilli","Mango Lassi","Gulab Jamun","Paneer Tikka"],m=document.getElementById("mq");
+m.innerHTML=words.concat(words).map(function(w){return"<span>"+w+"</span>"}).join("");
+/* embers */
+var c=document.getElementById("fx"),x=c.getContext("2d"),P=[],W,H,dpr=Math.min(devicePixelRatio||1,2);
+function size(){W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr}size();addEventListener("resize",size);
+var cols=["216,184,114","143,181,154","241,220,174","200,225,210"];
+for(var i=0;i<(innerWidth<700?45:90);i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.5,v:Math.random()*.0004+.00008,d:Math.random()*6.28,c:cols[i%4],z:Math.random()});
+function tick(t){
+  x.clearRect(0,0,W,H);x.globalCompositeOperation="lighter";
+  for(var i=0;i<P.length;i++){var p=P[i];
+    p.y-=p.v*(red?0:1);p.x+=Math.sin(t/2000+p.d)*.0002;if(p.y<-.05){p.y=1.05;p.x=Math.random()}
+    var px=p.x*W+(mx/innerWidth-.5)*-60*p.z*dpr,py=p.y*H,a=(.25+.5*Math.abs(Math.sin(t/900+p.d)))*(1-p.y*.5),rr=p.r*dpr*(1+p.z);
+    var g=x.createRadialGradient(px,py,0,px,py,rr*5);g.addColorStop(0,"rgba("+p.c+","+a+")");g.addColorStop(1,"rgba("+p.c+",0)");
+    x.fillStyle=g;x.beginPath();x.arc(px,py,rr*5,0,6.28);x.fill();
+  }
+  x.globalCompositeOperation="source-over";
+}
+/* pointer, plate tilt, cards, parallax */
+var plate=document.getElementById("plate"),glow=document.getElementById("glow");
+addEventListener("pointermove",function(e){mx=e.clientX;my=e.clientY});
+var cards=[].slice.call(document.querySelectorAll(".dc"));
+cards.forEach(function(k){
+  k.addEventListener("pointermove",function(e){var r=k.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    k.style.setProperty("--mx",px*100+"%");k.style.setProperty("--my",py*100+"%");
+    k.style.transform="perspective(900px) rotateY("+(px-.5)*12+"deg) rotateX("+(.5-py)*12+"deg) translateY(-6px)"});
+  k.addEventListener("pointerleave",function(){k.style.transform=""});
+});
+var sl=[].slice.call(document.querySelectorAll(".sl")),pg=document.getElementById("pg");
+function loop(t){
+  cx+=(mx-cx)*.08;cy+=(my-cy)*.08;
+  glow.style.transform="translate("+cx+"px,"+cy+"px)";
+  pg.style.transform="scaleX("+(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+")";
+  var rx=(cy/innerHeight-.5)*-22,ry=(cx/innerWidth-.5)*26,sy=scrollY;
+  plate.style.transform="rotateX("+(58+rx)+"deg) rotateZ("+(ry*.6-12)+"deg) translateY("+(sy*-.08)+"px)";
+  sl.forEach(function(s){var r=s.parentNode.getBoundingClientRect();s.style.transform="translateY("+((r.top+r.height/2-innerHeight/2)*s.dataset.s*-4)+"px)"});
+  tick(t);requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
+[].forEach.call(document.querySelectorAll(".rv"),function(el,i){el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+})();
+</script>
+</body>
+</html>

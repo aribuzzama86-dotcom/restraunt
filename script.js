@@ -28,7 +28,7 @@ const unreachable = () => { try { const u = new URL(menuUrl()); return u.protoco
 const money = n => S.set.cur + Number(n).toLocaleString("en-IN");
 const note = t => { S.log.unshift({ t, at: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }); S.log = S.log.slice(0, 8); save(); };
 const catName = id => (S.cats.find(c => c.id === id) || {}).name || "-";
-const thumb = x => x.img ? `<img class="thumb" src="${x.img}" alt="">` : `<span class="thumb">${x.emoji || "🍽️"}</span>`;
+const thumb = x => { const e = x.emoji || "🍽️", s = x.img || (typeof stock === "function" ? stock(x.name) : ""); return s ? `<img class="thumb" src="${s}" alt="" loading="lazy" onerror="this.outerHTML='<span class=thumb>${e}</span>'">` : `<span class="thumb">${e}</span>`; };
 const sold = o => o.status !== 5;
 
 function toast(m) { const t = document.createElement("div"); t.className = "t"; t.textContent = m; $("#toast").append(t); setTimeout(() => t.remove(), 2600); }
@@ -58,8 +58,8 @@ function form(title, fields, v, done) {
 /* ===== Charts ===== */
 let charts = [];
 function chart(id, type, labels, data, label) {
-  const colors = ["#6c5ce7", "#ff8a3d", "#22c55e", "#0ea5e9", "#f43f5e", "#eab308", "#14b8a6"];
-  charts.push(new Chart($("#" + id), { type, data: { labels, datasets: [{ label, data, backgroundColor: type === "line" ? "rgba(108,92,231,.15)" : colors, borderColor: "#6c5ce7", fill: true, tension: .35 }] },
+  const colors = ["#d8b872", "#d8b872", "#22c55e", "#0ea5e9", "#f43f5e", "#eab308", "#14b8a6"];
+  charts.push(new Chart($("#" + id), { type, data: { labels, datasets: [{ label, data, backgroundColor: type === "line" ? "rgba(216,184,114,.15)" : colors, borderColor: "#d8b872", fill: true, tension: .35 }] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: type === "doughnut" } } } }));
 }
 function series(days) {
