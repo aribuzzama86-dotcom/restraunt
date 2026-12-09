@@ -34,14 +34,14 @@ nav a.l{font-size:14px;color:var(--mu);transition:color .25s}nav a.l:hover{color
 .hero h1{font-size:clamp(52px,8.4vw,128px);font-weight:300}
 .hero h1 i{font-style:italic;font-weight:300;background:linear-gradient(100deg,var(--sf),var(--ch) 70%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
 .hero h1 span{display:block;overflow:hidden;padding-bottom:.08em}
-.hero h1 span em{display:block;font-style:inherit;transform:translateY(110%);animation:up 1.2s var(--ease) forwards}
-.hero h1 span:nth-child(2) em{animation-delay:.12s}.hero h1 span:nth-child(3) em{animation-delay:.24s}
+.hero h1 span em{display:block;font-style:inherit;transform:translateY(110%);animation:up 1.2s 1s var(--ease) forwards}
+.hero h1 span:nth-child(2) em{animation-delay:1.14s}.hero h1 span:nth-child(3) em{animation-delay:1.28s}
 @keyframes up{to{transform:none}}
-.hero p{max-width:420px;color:var(--mu);margin:28px 0 34px;opacity:0;animation:fade 1s .7s forwards}
-.hero .row{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fade 1s .9s forwards}
+.hero p{max-width:420px;color:var(--mu);margin:28px 0 34px;opacity:0;animation:fade 1s 1.6s forwards}
+.hero .row{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fade 1s 1.8s forwards}
 @keyframes fade{to{opacity:1}}
 .stage{perspective:1100px;display:grid;place-items:center;height:min(560px,80vw)}
-.plate{position:relative;width:min(470px,86vw);aspect-ratio:1;transform-style:preserve-3d;transition:transform .25s ease-out;opacity:0;animation:fade 1.4s .3s forwards}
+.plate{position:relative;width:min(470px,86vw);aspect-ratio:1;transform-style:preserve-3d;transition:transform .25s ease-out;opacity:0;animation:fade 1.4s 1s forwards}
 .plate>*{position:absolute;border-radius:50%}
 .p1{inset:0;background:conic-gradient(from 210deg,#244650,#0e2127 25%,#3a6a74 50%,#0e2127 75%,#244650);box-shadow:0 70px 90px -20px rgba(0,0,0,.75),inset 0 2px 0 rgba(255,255,255,.18),inset 0 -12px 30px rgba(0,0,0,.6)}
 .p2{inset:7%;background:radial-gradient(circle at 32% 26%,#1f4651,#0c1b20 70%);box-shadow:inset 0 8px 24px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.1);transform:translateZ(14px)}
@@ -109,12 +109,33 @@ footer a:hover{color:var(--cr)}
 .cg a:hover{transform:translateY(-8px);border-color:rgba(216,184,114,.55);background:rgba(216,184,114,.08)}.cg a:hover span{transform:scale(1.2) rotate(-8deg)}
 .cg small{font:400 13px "DM Sans",sans-serif;color:var(--mu)}
 nav b{white-space:nowrap}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero h1 span em{transform:none}.hero p,.hero .row,.plate{opacity:1}.rv{opacity:1;transform:none}.mq div{animation:none}}
+
+/* intro curtain, colour grade, line-art spice, finishing */
+#cur{position:fixed;inset:0;z-index:90;background:radial-gradient(700px circle at 50% 60%,#1b4350,#0c1b20);display:grid;place-items:center;transition:transform 1.15s cubic-bezier(.77,0,.18,1);will-change:transform}
+#cur b{font:300 clamp(34px,7vw,72px) Fraunces,serif;letter-spacing:-.03em;opacity:0;animation:fade .8s .1s forwards;background:linear-gradient(100deg,var(--cr),var(--sf));-webkit-background-clip:text;background-clip:text;color:transparent}
+#cur:after{content:"";position:absolute;left:50%;bottom:30%;width:160px;height:1px;margin-left:-80px;background:linear-gradient(90deg,transparent,var(--sf),transparent);transform:scaleX(0);animation:ln 1s .3s var(--ease) forwards}
+@keyframes ln{to{transform:scaleX(1)}}
+#cur.go{transform:translateY(-101%)}
+.grade{position:fixed;inset:0;z-index:49;pointer-events:none;mix-blend-mode:soft-light;background:linear-gradient(180deg,rgba(94,148,130,calc(.16 + var(--g,0)*.2)),rgba(216,184,114,calc(.22 - var(--g,0)*.1)));box-shadow:inset 0 0 200px rgba(0,0,0,.6)}
+.stage{position:relative}
+.anise{position:absolute;width:150px;height:150px;color:var(--sf);opacity:.55;pointer-events:none;z-index:3}
+.anise g{transform-origin:60px 60px;animation:spin2 90s linear infinite}
+.anise *{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s var(--ease) .6s}
+.anise.in *{stroke-dashoffset:0}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.stage .anise{right:2%;top:4%}.vis .anise{left:-30px;top:-40px;width:190px;height:190px;z-index:3}
+.bowl img{filter:saturate(1.1) contrast(1.06) brightness(.97)}
+.bowl img{-webkit-mask:none}
+.cta,.ghost{will-change:transform}
+.hd h2{background:linear-gradient(180deg,var(--cr) 40%,rgba(243,233,216,.62));-webkit-background-clip:text;background-clip:text;color:transparent}
+::selection{background:var(--sf);color:#1a0f05}
+@media(prefers-reduced-motion:reduce){#cur{display:none}.anise g{animation:none}.anise *{stroke-dashoffset:0}*{animation:none!important;transition:none!important}.hero h1 span em{transform:none}.hero p,.hero .row,.plate{opacity:1}.rv{opacity:1;transform:none}.mq div{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas><div class="glow" id="glow" aria-hidden="true"></div>
 <div id="pg" aria-hidden="true"></div>
+<div id="cur"><b>Spice Garden</b></div><div class="grade" id="grade" aria-hidden="true"></div>
 <nav><b>Spice Garden</b><a class="l" href="#dishes">Signatures</a><a class="l" href="#story">Our fire</a><a class="l" href="#visit">Visit</a><a class="cta sm" href="menu.html">Order from table</a></nav>
 
 <section class="hero">
@@ -123,7 +144,7 @@ nav b{white-space:nowrap}
     <p>Tandoor smoke, hand-ground masalas and gravies that simmer until they listen. MG Road, Bengaluru.</p>
     <div class="row"><a class="cta" href="menu.html">Open the menu</a><a class="ghost" href="#dishes">Meet the signatures</a></div>
   </div>
-  <div class="stage"><div class="plate" id="plate">
+  <div class="stage"><svg class="anise" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="plate" id="plate">
     <div class="ring"></div><div class="p1"></div><div class="p2"></div><div class="p3"></div><div class="p4"></div>
     <div class="sp" style="left:30%;top:28%;transform:translateZ(72px)"></div><div class="sp b" style="left:62%;top:34%;transform:translateZ(76px)"></div>
     <div class="sp" style="left:58%;top:66%;transform:translateZ(70px)"></div><div class="sp b" style="left:34%;top:62%;transform:translateZ(78px)"></div>
@@ -160,7 +181,7 @@ nav b{white-space:nowrap}
 
 <section class="story" id="story">
   <div class="rv"><h2>Heat is an ingredient. We treat it like one.</h2><p>Our tandoor is lit before the first guest arrives and stays lit until the last order leaves. Spices are toasted in small batches, so every plate smells like the kitchen it came from.</p></div>
-  <div class="vis rv"><div class="sl a" data-s=".06"></div><div class="sl b" data-s="-.05"></div><div class="sl c" data-s=".1"><b>10:00–23:00</b><span>Open every day</span></div></div>
+  <div class="vis rv"><svg class="anise" viewBox="0 0 120 120" aria-hidden="true"></svg><div class="sl a" data-s=".06"></div><div class="sl b" data-s="-.05"></div><div class="sl c" data-s=".1"><b>10:00–23:00</b><span>Open every day</span></div></div>
 </section>
 
 <section class="visit rv" id="visit">
@@ -201,6 +222,21 @@ cards.forEach(function(k){
     k.style.transform="perspective(900px) rotateY("+(px-.5)*12+"deg) rotateX("+(.5-py)*12+"deg) translateY(-6px)"});
   k.addEventListener("pointerleave",function(){k.style.transform=""});
 });
+
+/* spice line art */
+var an='<g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">';
+for(var n=0;n<8;n++)an+='<ellipse pathLength="1" cx="60" cy="28" rx="9" ry="24" transform="rotate('+n*45+' 60 60)"/>';
+an+='<circle pathLength="1" cx="60" cy="60" r="7"/><circle pathLength="1" cx="60" cy="60" r="52" stroke-opacity=".4"/></g>';
+[].forEach.call(document.querySelectorAll(".anise"),function(s){s.innerHTML=an});
+var vi=document.querySelector(".vis .anise");if(vi){new IntersectionObserver(function(e){if(e[0].isIntersecting)vi.classList.add("in")},{threshold:.2}).observe(vi)}
+/* curtain */
+var cur=document.getElementById("cur"),ha=document.querySelector(".stage .anise");setTimeout(function(){ha.classList.add("in")},red?0:1400);setTimeout(function(){cur.classList.add("go");document.body.style.overflow=""},red?0:1300);
+if(!red)document.body.style.overflow="hidden";
+/* magnetic buttons */
+if(!red)[].forEach.call(document.querySelectorAll(".cta,.ghost"),function(b){
+  b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect();b.style.transform="translate("+(e.clientX-r.left-r.width/2)*.18+"px,"+(e.clientY-r.top-r.height/2)*.3+"px)"});
+  b.addEventListener("pointerleave",function(){b.style.transform=""})});
+var gr=document.getElementById("grade");
 var sl=[].slice.call(document.querySelectorAll(".sl")),pg=document.getElementById("pg");
 function loop(t){
   cx+=(mx-cx)*.08;cy+=(my-cy)*.08;
@@ -209,6 +245,7 @@ function loop(t){
   var rx=(cy/innerHeight-.5)*-22,ry=(cx/innerWidth-.5)*26,sy=scrollY;
   plate.style.transform="rotateX("+(58+rx)+"deg) rotateZ("+(ry*.6-12)+"deg) translateY("+(sy*-.08)+"px)";
   sl.forEach(function(s){var r=s.parentNode.getBoundingClientRect();s.style.transform="translateY("+((r.top+r.height/2-innerHeight/2)*s.dataset.s*-4)+"px)"});
+  gr.style.setProperty("--g",Math.min(1,sy/Math.max(1,document.documentElement.scrollHeight-innerHeight)));
   tick(t);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

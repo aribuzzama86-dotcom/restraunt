@@ -48,8 +48,34 @@ function render() {
   const c = count(); $("#hc").textContent = c; $("#hc").hidden = !c;
   $("#bar").hidden = !c;
   $("#bar").innerHTML = `<button data-act="cart"><span>${c} item(s)</span><b>View cart · ${money(sub())}</b></button>`;
+  slides();
   $("#ft").innerHTML = `<b>${s.name}</b>${[s.address, s.phone && `<a href="tel:${s.phone}">${s.phone}</a>`, s.email].filter(Boolean).map(x => `<span>${x}</span>`).join("")}`;
 }
+
+
+/* ===== Hero slideshow: featured dishes slide across the top of the menu ===== */
+let sk = "", si = 0, st = 0;
+const reduceMo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+function slides() {
+  const box = $("#slides"); if (!box) return;
+  const L = [], seen = new Set();
+  for (const f of S.foods) { if (!f.on) continue; const s = f.img || stock(f.name); if (!s || seen.has(s)) continue; seen.add(s); L.push({ s, n: f.name, p: f.price }); if (L.length >= 6) break; }
+  const k = L.map(x => x.s + x.n + x.p).join("|"); if (k === sk) return;   // only rebuild when the dishes change
+  sk = k; si = 0; clearInterval(st);
+  box.innerHTML = L.map((x, i) => `<figure class="sl2 ${i ? "" : "on"}"><img src="${x.s}" alt="${x.n}" ${i ? 'loading="lazy"' : ""} onerror="this.closest('figure').remove()"><figcaption>${x.n} · ${money(x.p)}</figcaption></figure>`).join("")
+    + (L.length > 1 ? `<div class="dots">${L.map((_, i) => `<button data-sl="${i}" aria-label="Show dish ${i + 1}" class="${i ? "" : "on"}"></button>`).join("")}</div>` : "");
+  if (L.length > 1 && !reduceMo) st = setInterval(() => go(si + 1), 4800);
+}
+function go(n) {
+  const f = [...document.querySelectorAll("#slides .sl2")], d = [...document.querySelectorAll("#slides .dots button")];
+  if (f.length < 2) return; const nn = (n + f.length) % f.length;
+  f.forEach((el, i) => { el.classList.toggle("on", i === nn); el.classList.toggle("prev", i === si && i !== nn); });
+  d.forEach((b, i) => b.classList.toggle("on", i === nn)); si = nn;
+}
+(() => { let x0 = null; const b = $("#slides");
+  b.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  b.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { go(si + (dx < 0 ? 1 : -1)); clearInterval(st); } });
+})();
 
 /* ===== Bottom sheet ===== */
 function openSheet(html) { $("#sb").innerHTML = html; $("#sheet").classList.add("show"); }
@@ -169,8 +195,8 @@ function step(id, d) { cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete
 document.addEventListener("click", e => {
   const b = e.target.closest("button, .dim"); if (!b) return; const d = b.dataset;
   if (b.closest("#drawer") && d.act !== "menu") document.body.classList.remove("dopen");   // close the side menu after a choice
-  if (d.inc) { fly(b); step(d.inc, 1); } else if (d.dec) step(d.dec, -1);
-  else if (d.cat !== undefined) { cat = d.cat; render(); }
+  if (d.sl !== undefined) { go(+d.sl); clearInterval(st); } else if (d.inc) { fly(b); step(d.inc, 1); } else if (d.dec) step(d.dec, -1);
+  else if (d.cat !== undefined) { cat = d.cat; document.startViewTransition ? document.startViewTransition(render) : render(); }
   else if (d.act === "scan") scan(); else if (d.act === "cart") cartView(); else if (d.act === "place") place();
   else if (d.act === "menu") document.body.classList.toggle("dopen"); else if (d.act === "home") home(); else if (d.act === "about") about();
   else if (d.act === "track") trackView(); else if (d.act === "close") closeSheet();
