@@ -9,13 +9,23 @@
 </head>
 <body>
 <header class="hd">
-  <button class="pill" data-act="menu" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+  <button class="pill ghost" data-act="menu" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
   <div><h1 id="rn">Menu</h1><small id="tb"></small></div>
-  <button class="pill" data-act="scan"><i class="fa-solid fa-qrcode"></i> Scan QR</button>
+  <button class="pill ghost" data-act="scan" aria-label="Scan table QR"><i class="fa-solid fa-qrcode"></i></button>
+  <button class="pill" data-act="cart" aria-label="My cart"><i class="fa-solid fa-bag-shopping"></i><em id="hc" hidden>0</em></button>
 </header>
+<section class="hero">
+  <div class="hero-in">
+    <span class="badge" id="ob">Open now</span>
+    <h2 id="hn"></h2>
+    <p>Order straight from your table. Fresh, fast and easy.</p>
+    <div class="meta"><span><i class="fa-solid fa-location-dot"></i><b id="ha"></b></span><span><i class="fa-regular fa-clock"></i><b id="ht"></b></span></div>
+  </div>
+</section>
 <div class="tools"><input id="q" placeholder="Search dishes..."><label class="vg"><input type="checkbox" id="vg"> Veg only</label></div>
 <div id="chips" class="chips"></div>
 <main id="list"></main>
+<footer class="ft" id="ft"></footer>
 <div id="bar" class="cbar" hidden></div>
 <!-- Side menu -->
 <div class="dim" data-act="menu"></div>
@@ -36,6 +46,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="images.js"></script>
 <script src="menu.js"></script>
 </body>
 </html>

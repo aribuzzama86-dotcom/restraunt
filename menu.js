@@ -16,20 +16,38 @@ const count = () => lines().reduce((s, l) => s + l.n, 0);
 function toast(m) { const t = document.createElement("div"); t.className = "t"; t.textContent = m; $("#toast").append(t); setTimeout(() => t.remove(), 2600); }
 
 /* ===== Menu list ===== */
+const isOpen = () => {
+  const p = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
+  if (!S.set.open || !S.set.close) return true;
+  const n = new Date(), now = n.getHours() * 60 + n.getMinutes(), a = p(S.set.open), b = p(S.set.close);
+  return a <= b ? now >= a && now < b : now >= a || now < b;
+};
+const media = (src, emoji) => src ? `<img src="${src}" alt="" loading="lazy" onerror="this.outerHTML='<span class=em>${emoji}</span>'">` : `<span class="em">${emoji}</span>`;
+const card = f => {
+  const n = f.on ? cart[f.id] || 0 : 0, e = f.emoji || "🍽️";
+  return `<article class="dish ${f.on ? "" : "out"}"><div class="ph">${media(f.img || stock(f.name), e)}<i class="veg ${f.veg ? "" : "nv"}"></i></div>
+    <div class="di"><b>${f.name}</b><p>${f.desc || ""}</p><div class="row"><span class="pr">${money(f.price)}</span>
+    ${n ? `<span class="step"><button data-dec="${f.id}" aria-label="Remove one">−</button>${n}<button data-inc="${f.id}" aria-label="Add one">+</button></span>` : f.on ? `<button class="add" data-inc="${f.id}">Add</button>` : '<span class="oos">Out of stock</span>'}</div></div></article>`;
+};
 function render() {
-  $("#rn").textContent = S.set.name;
-  $("#dn").textContent = S.set.name;
+  const s = S.set, o = isOpen();
+  $("#rn").textContent = s.name; $("#dn").textContent = s.name; $("#hn").textContent = s.name;
+  $("#ob").textContent = o ? "Open now" : "Closed now"; $("#ob").classList.toggle("closed", !o);
+  $("#ha").textContent = s.address || ""; $("#ha").parentElement.hidden = !s.address;
+  $("#ht").textContent = `${s.open} – ${s.close}`;
   $("#dcats").innerHTML = S.cats.map(c => `<button data-cat="${c.id}"><span>${c.emoji || "🍽️"}</span> ${c.name}</button>`).join("");
   $("#tb").textContent = table ? "Table " + table : "Scan your table QR to start";
-  $("#chips").innerHTML = [["", "All"], ...S.cats.map(c => [c.id, c.name])].map(c => `<button class="chip ${c[0] === cat ? "on" : ""}" data-cat="${c[0]}">${c[1]}</button>`).join("");
+  $("#chips").innerHTML = [{ id: "", name: "All", emoji: "🍽️" }, ...S.cats].map(c => `<button class="chip ${c.id === cat ? "on" : ""}" data-cat="${c.id}"><span class="ci">${c.id === "" ? c.emoji : media(c.img || stock(c.name), c.emoji || "🍽️")}</span>${c.name}</button>`).join("");
   const q = $("#q").value.toLowerCase(), v = $("#vg").checked;
-  const r = S.foods.filter(f => (!cat || f.cat === cat) && (!v || f.veg) && (f.name + f.desc).toLowerCase().includes(q));
-  $("#list").innerHTML = r.map((f, i) => { const n = f.on ? cart[f.id] || 0 : 0;
-    return `<div class="dish ${f.on ? "" : "out"}" style="animation-delay:${i * .05}s">${f.img ? `<img src="${f.img}" alt="">` : `<span class="em">${f.emoji || "🍽️"}</span>`}
-    <div class="di"><b><i class="veg ${f.veg ? "" : "nv"}"></i> ${f.name}</b><p>${f.desc}</p><div class="row"><span class="pr">${money(f.price)}</span>
-    ${n ? `<span class="step"><button data-dec="${f.id}">−</button>${n}<button data-inc="${f.id}">+</button></span>` : f.on ? `<button class="add" data-inc="${f.id}">Add</button>` : '<span class="oos">Out of stock</span>'}</div></div></div>`; }).join("") || `<p class="none">${S.foods.length ? "No dishes found." : "The menu is empty. The restaurant has not added dishes yet."}</p>`;
-  $("#bar").hidden = !count();
-  $("#bar").innerHTML = `<button data-act="cart"><span>${count()} item(s)</span><b>View cart · ${money(sub())}</b></button>`;
+  const r = S.foods.filter(f => (!cat || f.cat === cat) && (!v || f.veg) && (f.name + (f.desc || "")).toLowerCase().includes(q));
+  const groups = S.cats.map(c => [c, r.filter(f => f.cat === c.id)]).filter(g => g[1].length);
+  const rest = r.filter(f => !S.cats.some(c => c.id === f.cat)); if (rest.length) groups.push([{ name: "More dishes", emoji: "🍽️" }, rest]);
+  $("#list").innerHTML = groups.map(([c, fs]) => `<section class="grp"><h3 class="sec"><span>${c.emoji || ""}</span>${c.name}<small>${fs.length} item${fs.length > 1 ? "s" : ""}</small></h3><div class="grid">${fs.map(card).join("")}</div></section>`).join("")
+    || `<p class="none">${S.foods.length ? "No dishes found." : "The menu is empty. The restaurant has not added dishes yet."}</p>`;
+  const c = count(); $("#hc").textContent = c; $("#hc").hidden = !c;
+  $("#bar").hidden = !c;
+  $("#bar").innerHTML = `<button data-act="cart"><span>${c} item(s)</span><b>View cart · ${money(sub())}</b></button>`;
+  $("#ft").innerHTML = `<b>${s.name}</b>${[s.address, s.phone && `<a href="tel:${s.phone}">${s.phone}</a>`, s.email].filter(Boolean).map(x => `<span>${x}</span>`).join("")}`;
 }
 
 /* ===== Bottom sheet ===== */
