@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu – Order from your table</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<header class="hd">
+  <button class="pill" data-act="menu" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+  <div><h1 id="rn">Menu</h1><small id="tb"></small></div>
+  <button class="pill" data-act="scan"><i class="fa-solid fa-qrcode"></i> Scan QR</button>
+</header>
+<div class="tools"><input id="q" placeholder="Search dishes..."><label class="vg"><input type="checkbox" id="vg"> Veg only</label></div>
+<div id="chips" class="chips"></div>
+<main id="list"></main>
+<div id="bar" class="cbar" hidden></div>
+<!-- Side menu -->
+<div class="dim" data-act="menu"></div>
+<nav id="drawer" class="drawer">
+  <h2 id="dn">Menu</h2>
+  <button data-act="home"><i class="fa-solid fa-utensils"></i> Full Menu</button>
+  <p class="dh">Categories</p>
+  <div id="dcats"></div>
+  <hr>
+  <button data-act="cart"><i class="fa-solid fa-cart-shopping"></i> My Cart</button>
+  <button data-act="track"><i class="fa-solid fa-receipt"></i> Track My Order</button>
+  <button data-act="scan"><i class="fa-solid fa-qrcode"></i> Scan Table QR</button>
+  <button data-act="about"><i class="fa-solid fa-circle-info"></i> About &amp; Contact</button>
+  <a href="index.html"><i class="fa-solid fa-lock"></i> Admin Dashboard</a>
+</nav>
+<div id="sheet" class="sheet"><div class="in"><button class="x" data-act="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><div id="sb"></div></div></div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="data.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>

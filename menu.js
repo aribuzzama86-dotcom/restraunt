@@ -1,0 +1,137 @@
+"use strict";
+/* Customer menu: reads the same localStorage data as the admin dashboard */
+const STEPS = ["Pending Confirmation", "Accepted", "Preparing", "Ready", "Served"];
+const $ = (s, r = document) => r.querySelector(s);
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const fresh = () => { const d = load(); return d && d.foods.length ? d : S; };   // this browser's own data, or the published menu
+let S = loadStore(), cat = "", cart = {}, notes = {}, stream = null, raf = 0, poll = 0;
+let table = new URLSearchParams(location.search).get("table") || localStorage.getItem("sg-table") || "";
+if (table) localStorage.setItem("sg-table", table);
+
+const money = n => S.set.cur + Number(n).toLocaleString("en-IN");
+const food = id => S.foods.find(f => f.id === id);
+const lines = () => Object.keys(cart).map(id => ({ f: food(id), n: cart[id] }));
+const sub = () => lines().reduce((s, l) => s + l.f.price * l.n, 0);
+const count = () => lines().reduce((s, l) => s + l.n, 0);
+function toast(m) { const t = document.createElement("div"); t.className = "t"; t.textContent = m; $("#toast").append(t); setTimeout(() => t.remove(), 2600); }
+
+/* ===== Menu list ===== */
+function render() {
+  $("#rn").textContent = S.set.name;
+  $("#dn").textContent = S.set.name;
+  $("#dcats").innerHTML = S.cats.map(c => `<button data-cat="${c.id}"><span>${c.emoji || "🍽️"}</span> ${c.name}</button>`).join("");
+  $("#tb").textContent = table ? "Table " + table : "Scan your table QR to start";
+  $("#chips").innerHTML = [["", "All"], ...S.cats.map(c => [c.id, c.name])].map(c => `<button class="chip ${c[0] === cat ? "on" : ""}" data-cat="${c[0]}">${c[1]}</button>`).join("");
+  const q = $("#q").value.toLowerCase(), v = $("#vg").checked;
+  const r = S.foods.filter(f => (!cat || f.cat === cat) && (!v || f.veg) && (f.name + f.desc).toLowerCase().includes(q));
+  $("#list").innerHTML = r.map((f, i) => { const n = f.on ? cart[f.id] || 0 : 0;
+    return `<div class="dish ${f.on ? "" : "out"}" style="animation-delay:${i * .05}s">${f.img ? `<img src="${f.img}" alt="">` : `<span class="em">${f.emoji || "🍽️"}</span>`}
+    <div class="di"><b><i class="veg ${f.veg ? "" : "nv"}"></i> ${f.name}</b><p>${f.desc}</p><div class="row"><span class="pr">${money(f.price)}</span>
+    ${n ? `<span class="step"><button data-dec="${f.id}">−</button>${n}<button data-inc="${f.id}">+</button></span>` : f.on ? `<button class="add" data-inc="${f.id}">Add</button>` : '<span class="oos">Out of stock</span>'}</div></div></div>`; }).join("") || `<p class="none">${S.foods.length ? "No dishes found." : "The menu is empty. The restaurant has not added dishes yet."}</p>`;
+  $("#bar").hidden = !count();
+  $("#bar").innerHTML = `<button data-act="cart"><span>${count()} item(s)</span><b>View cart · ${money(sub())}</b></button>`;
+}
+
+/* ===== Bottom sheet ===== */
+function openSheet(html) { $("#sb").innerHTML = html; $("#sheet").classList.add("show"); }
+function closeSheet() {
+  $("#sheet").classList.remove("show"); clearInterval(poll); cancelAnimationFrame(raf);
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
+
+/* ===== Cart and placing the order ===== */
+function cartView() {
+  if (!count()) return toast("Your cart is empty");
+  const tax = Math.round(sub() * S.set.tax / 100);
+  openSheet(`<h3>Your order</h3>${lines().map(l => `<div class="line"><span>${l.f.name}<br><small>${money(l.f.price)}</small><input class="nt" data-note="${l.f.id}" placeholder="Note: no onion, extra spicy..." value="${notes[l.f.id] || ""}"></span><span class="step"><button data-dec="${l.f.id}">−</button>${l.n}<button data-inc="${l.f.id}">+</button></span></div>`).join("")}
+    <div class="sum"><span>Subtotal</span><span>${money(sub())}</span></div><div class="sum"><span>Tax (${S.set.tax}%)</span><span>${money(tax)}</span></div><div class="sum t"><span>Total</span><span>${money(sub() + tax)}</span></div>
+    <label>Table number<input id="ot" type="number" min="1" value="${table}" placeholder="Scan QR or type"></label><label>Your name<input id="on"></label><label>Phone<input id="op" type="tel"></label>
+    <label>Pay by<select id="om"><option>UPI</option><option>Card</option><option>Cash</option></select></label><label>Special instructions<textarea id="oi" rows="2" placeholder="Less spicy, no onion..."></textarea></label>
+    <button class="add go" data-act="place">Place order</button>`);
+}
+function place() {
+  const t = $("#ot").value.trim(), name = $("#on").value.trim(), phone = $("#op").value.trim();
+  if (!t || !name || !phone) return toast("Please fill table, name and phone");
+  const store = load() || S; S = fresh();                     // store = where orders are saved
+  const tb = S.tables.find(x => String(x.no) === String(t));
+  if (!tb || tb.off) return toast("This table is not available. Please check the table number.");
+  const items = [];
+  for (const id of Object.keys(cart)) {                       // prices always come from the menu, never from the cart
+    const f = food(id); if (!f || !f.on) return toast("Sorry, an item in your cart is no longer available");
+    items.push({ id, name: f.name, qty: cart[id], price: f.price, note: (notes[id] || "").trim() });
+  }
+  const sig = t + JSON.stringify(items), last = JSON.parse(localStorage.getItem("sg-sig") || "{}");
+  if (last.sig === sig && Date.now() - last.at < 120000) return toast("This order was already placed");   // stops accidental double orders
+  const btn = $("[data-act=place]"); btn.disabled = true; btn.textContent = "Placing order...";
+  const total = Math.round(items.reduce((s, i) => s + i.qty * i.price, 0) * (1 + S.set.tax / 100));
+  const num = Date.now().toString().slice(-6), d = new Date();   // unique even when many phones order
+  const time = d.toTimeString().slice(0, 5);
+  const o = { id: "ORD-" + num, table: +t, customer: name, phone, items, date: d.toISOString().slice(0, 10), time, total, status: 0, pay: "Pending", method: $("#om").value, note: $("#oi").value.trim() };
+  store.orders.unshift(o); store.log.unshift({ t: `New order ${o.id} from table ${t}`, at: time });
+  localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem("sg-last", o.id); localStorage.setItem("sg-sig", JSON.stringify({ sig, at: Date.now() })); localStorage.setItem("sg-table", t); table = t;
+  cart = {}; notes = {}; render(); trackView(); toast("Order placed!");
+}
+
+/* ===== Order tracking (updates when the admin changes the status) ===== */
+function trackView() {
+  const id = localStorage.getItem("sg-last"); if (!id || !(load() || S).orders.some(x => x.id === id)) return toast("You have no orders yet");
+  const draw = () => { const o = (load() || S).orders.find(x => x.id === id); if (!o) return;
+    $("#sb").innerHTML = `<h3>Order ${o.id}</h3><p>Table ${o.table} · Total ${money(o.total)}</p>${o.status === 5 ? '<div class="steps"><span class="on">Rejected</span></div>' : `<div class="steps">${STEPS.map((s, i) => `<span class="${i <= o.status ? "on" : ""}">${s}</span>`).join("")}</div>`}
+      <ul>${o.items.map(i => `<li>${i.qty} × ${i.name}${i.note ? ` (${i.note})` : ""}</li>`).join("")}</ul>${o.status === 0 ? '<p class="hint">Waiting for the restaurant to confirm your order...</p>' : '<p class="hint">This page updates by itself.</p>'}`; };
+  openSheet(""); draw(); poll = setInterval(draw, 3000);
+}
+
+/* ===== QR scanner (camera + jsQR) ===== */
+async function scan() {
+  openSheet(`<h3>Scan table QR</h3><video id="v" playsinline muted></video><canvas id="cv" hidden></canvas><p class="hint" id="sm">Point the camera at the QR code on your table.</p>
+    <div class="row2"><input id="mt" type="number" min="1" placeholder="Or type table no."><button class="add" data-act="manual">Set</button></div>`);
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); const v = $("#v"); v.srcObject = stream; await v.play(); tick(); }
+  catch (e) { $("#sm").textContent = "Camera not available (needs https or localhost). Type your table number below."; }
+}
+function tick() {
+  const v = $("#v"); if (!v || !stream) return;
+  if (v.readyState === 4) {
+    const c = $("#cv"), x = c.getContext("2d"); c.width = v.videoWidth; c.height = v.videoHeight; x.drawImage(v, 0, 0);
+    const code = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    if (code) { let t = null; try { t = new URL(code.data).searchParams.get("table"); } catch (e) {}
+      if (t) { setTable(t); closeSheet(); return; } $("#sm").textContent = "That is not a table QR code."; }
+  }
+  raf = requestAnimationFrame(tick);
+}
+function setTable(t) { table = t; localStorage.setItem("sg-table", t); render(); toast("Table " + t + " selected"); }
+
+/* ===== Side menu actions ===== */
+function about() {
+  const s = S.set, rows = [s.address, s.phone && `<a href="tel:${s.phone}">${s.phone}</a>`, s.email, `Open ${s.open} - ${s.close}`].filter(Boolean);
+  openSheet(`<h3>About ${s.name}</h3>${rows.map(r => `<p>${r}</p>`).join("")}`);
+}
+function home() { cat = ""; $("#q").value = ""; $("#vg").checked = false; render(); scrollTo({ top: 0, behavior: "smooth" }); }
+
+/* ===== Events ===== */
+function step(id, d) { cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id]; render(); if ($("#sheet").classList.contains("show") && $("#ot")) cartView(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, .dim"); if (!b) return; const d = b.dataset;
+  if (b.closest("#drawer") && d.act !== "menu") document.body.classList.remove("dopen");   // close the side menu after a choice
+  if (d.inc) step(d.inc, 1); else if (d.dec) step(d.dec, -1);
+  else if (d.cat !== undefined) { cat = d.cat; render(); }
+  else if (d.act === "scan") scan(); else if (d.act === "cart") cartView(); else if (d.act === "place") place();
+  else if (d.act === "menu") document.body.classList.toggle("dopen"); else if (d.act === "home") home(); else if (d.act === "about") about();
+  else if (d.act === "track") trackView(); else if (d.act === "close") closeSheet();
+  else if (d.act === "manual") { const t = $("#mt").value; if (t) { setTable(t); closeSheet(); } }
+});
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+$("#q").oninput = $("#vg").onchange = render;
+
+/* the menu refreshes when the admin changes it */
+window.addEventListener("storage", e => { if (e.key === KEY) { S = fresh(); render(); } });
+document.addEventListener("input", e => { if (e.target.dataset.note) notes[e.target.dataset.note] = e.target.value; });   // note for each dish
+/* Customers on their own phone have no saved menu, so load the one the restaurant published (menu-data.json) */
+(async () => {
+  if (!S.foods.length) {
+    try {
+      const r = await fetch("menu-data.json?v=" + Date.now());
+      if (r.ok) { const d = await r.json(); S.cats = d.cats; S.foods = d.foods; S.tables = d.tables.map((t, i) => ({ id: "t" + i, no: t.no, off: t.off })); Object.assign(S.set, d.set); }
+    } catch (e) {}
+  }
+  render();
+})();
