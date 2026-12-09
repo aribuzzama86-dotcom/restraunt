@@ -6,7 +6,18 @@ const STATUS = ["Pending Confirmation", "Accepted", "Preparing", "Ready", "Serve
 const bd = (t, i) => `<span class="badge s${i}">${t}</span>`;
 
 let S = loadStore();   // data.js creates the sample data on the first visit
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Storage full - image too large"); } };
+let pubT = 0, pubLast = "";
+/* Publishes the menu to the online inbox so customers' phones always see your latest menu and tables */
+function publishMenu() {
+  if (!dbOn()) return; clearTimeout(pubT);
+  pubT = setTimeout(() => {
+    const st = S.set, m = { cats: S.cats, foods: S.foods, tables: S.tables.map(x => ({ no: x.no, off: !!x.off })),
+      set: { name: st.name, address: st.address, phone: st.phone, email: st.email, open: st.open, close: st.close, tax: st.tax, cur: st.cur, logo: st.logo } };
+    const j = JSON.stringify(m); if (j === pubLast) return;
+    dbPut("menu", m).then(() => { pubLast = j; }).catch(() => {});
+  }, 800);
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Storage full - image too large"); } publishMenu(); };
 const menuUrl = () => {                       // address the QR codes open
   const u = (S.set.url || "").trim();
   if (!u || /yourrestaurant\.com/.test(u)) return new URL("menu.html", location.href).href;   // no address saved: use this site
@@ -297,7 +308,8 @@ $("#lf").onsubmit = e => {
   e.preventDefault(); const u = $("#lu").value.trim(), p = hash($("#lp").value);
   if (!S.set.auth) { S.set.auth = { user: u, hash: p }; save(); }
   else if (S.set.auth.user !== u || S.set.auth.hash !== p) return $("#le").textContent = "Wrong username or password";
-  sessionStorage.setItem("admin-in", "1"); $("#lf").reset(); $("#le").textContent = ""; gate(); render();
+  sessionStorage.setItem("admin-in", "1"); localStorage.setItem("sg-admin", "1"); $("#lf").reset(); $("#le").textContent = ""; gate(); render();
 };
 
-gate(); brand(); render();
+if (sessionStorage.getItem("admin-in") === "1") localStorage.setItem("sg-admin", "1");
+gate(); brand(); render(); publishMenu();

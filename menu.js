@@ -3,7 +3,8 @@
 const STEPS = ["Pending Confirmation", "Accepted", "Preparing", "Ready", "Served"];
 const $ = (s, r = document) => r.querySelector(s);
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
-const fresh = () => { const d = load(); return d && d.foods.length ? d : S; };   // this browser's own data, or the published menu
+let pub = false;   // true once the restaurant's published menu is loaded (customers' phones)
+const fresh = () => { if (pub) return S; const d = load(); return d && d.foods.length ? d : S; };   // this browser's own data, or the published menu
 let S = loadStore(), cat = "", cart = {}, notes = {}, stream = null, raf = 0, poll = 0;
 let table = new URLSearchParams(location.search).get("table") || localStorage.getItem("sg-table") || "";
 if (table) localStorage.setItem("sg-table", table);
@@ -13,7 +14,7 @@ const food = id => S.foods.find(f => f.id === id);
 const lines = () => Object.keys(cart).map(id => ({ f: food(id), n: cart[id] }));
 const sub = () => lines().reduce((s, l) => s + l.f.price * l.n, 0);
 const count = () => lines().reduce((s, l) => s + l.n, 0);
-function toast(m) { const t = document.createElement("div"); t.className = "t"; t.textContent = m; $("#toast").append(t); setTimeout(() => t.remove(), 2600); }
+function toast(m, ms = 2600) { const t = document.createElement("div"); t.className = "t"; t.textContent = m; $("#toast").append(t); setTimeout(() => t.remove(), ms); }
 
 /* ===== Menu list ===== */
 const isOpen = () => {
@@ -68,6 +69,12 @@ function cartView() {
     <button class="add go" data-act="place">Place order</button>`);
 }
 async function place() {
+  const btn = $("[data-act=place]");
+  try { await placeOrder(btn); }
+  catch (e) { console.error(e); toast("Could not place the order: " + (e && e.message || e), 7000); }
+  finally { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.textContent = "Place order"; } }
+}
+async function placeOrder(btn) {
   const t = $("#ot").value.trim(), name = $("#on").value.trim(), phone = $("#op").value.trim();
   if (!t || !name || !phone) return toast("Please fill table, name and phone");
   const store = load() || S; S = fresh();                     // store = where orders are saved
@@ -80,14 +87,14 @@ async function place() {
   }
   const sig = t + JSON.stringify(items), last = JSON.parse(localStorage.getItem("sg-sig") || "{}");
   if (last.sig === sig && Date.now() - last.at < 120000) return toast("This order was already placed");   // stops accidental double orders
-  const btn = $("[data-act=place]"); btn.disabled = true; btn.textContent = "Placing order...";
+  btn.disabled = true; btn.textContent = "Placing order...";
   const total = Math.round(items.reduce((s, i) => s + i.qty * i.price, 0) * (1 + S.set.tax / 100));
   const num = Date.now().toString().slice(-6), d = new Date();   // unique even when many phones order
   const time = d.toTimeString().slice(0, 5);
   const o = { id: "ORD-" + num, table: +t, customer: name, phone, items, date: d.toISOString().slice(0, 10), time, total, status: 0, pay: "Pending", method: $("#om").value, note: $("#oi").value.trim() };
   if (dbOn()) {                                               // send the order straight to the admin panel (online inbox)
     try { await dbPut("orders/" + o.id, o); }
-    catch (e) { btn.disabled = false; btn.textContent = "Place order"; return toast("Could not send the order. Check your internet and try again."); }
+    catch (e) { return toast(/40[13]/.test(e.message) ? "Order inbox refused the order (database rules). Please tell the staff." : "Could not send the order. Check your internet and try again.", 7000); }
   } else { store.orders.unshift(o); store.log.unshift({ t: `New order ${o.id} from table ${t}`, at: time }); localStorage.setItem(KEY, JSON.stringify(store)); }
   localStorage.setItem("sg-last", o.id); localStorage.setItem("sg-sig", JSON.stringify({ sig, at: Date.now() })); localStorage.setItem("sg-table", t); table = t;
   cart = {}; notes = {}; render(); trackView(); toast("Order placed!");
@@ -150,13 +157,15 @@ $("#q").oninput = $("#vg").onchange = render;
 /* the menu refreshes when the admin changes it */
 window.addEventListener("storage", e => { if (e.key === KEY) { S = fresh(); render(); } });
 document.addEventListener("input", e => { if (e.target.dataset.note) notes[e.target.dataset.note] = e.target.value; });   // note for each dish
-/* Customers on their own phone have no saved menu, so load the one the restaurant published (menu-data.json) */
+/* Customers' phones load the restaurant's published menu: from the online inbox, else menu-data.json.
+   The admin's own browser keeps using its live local data. */
+const applyMenu = d => { S.cats = d.cats || []; S.foods = d.foods || []; S.tables = (d.tables || []).map((t, i) => ({ id: "t" + i, no: t.no, off: t.off })); Object.assign(S.set, d.set || {}); pub = true; };
 (async () => {
-  if (!S.foods.length) {
-    try {
-      const r = await fetch("menu-data.json?v=" + Date.now());
-      if (r.ok) { const d = await r.json(); S.cats = d.cats; S.foods = d.foods; S.tables = d.tables.map((t, i) => ({ id: "t" + i, no: t.no, off: t.off })); Object.assign(S.set, d.set); }
-    } catch (e) {}
+  if (localStorage.getItem("sg-admin") !== "1") {
+    let d = null;
+    if (dbOn()) { try { d = await dbGet("menu"); } catch (e) {} }
+    if (!d) { try { const r = await fetch("menu-data.json?v=" + Date.now()); if (r.ok) d = await r.json(); } catch (e) {} }
+    if (d && d.foods) applyMenu(d);
   }
   render();
 })();
