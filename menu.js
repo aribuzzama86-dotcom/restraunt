@@ -49,7 +49,7 @@ function cartView() {
     <label>Pay by<select id="om"><option>UPI</option><option>Card</option><option>Cash</option></select></label><label>Special instructions<textarea id="oi" rows="2" placeholder="Less spicy, no onion..."></textarea></label>
     <button class="add go" data-act="place">Place order</button>`);
 }
-function place() {
+async function place() {
   const t = $("#ot").value.trim(), name = $("#on").value.trim(), phone = $("#op").value.trim();
   if (!t || !name || !phone) return toast("Please fill table, name and phone");
   const store = load() || S; S = fresh();                     // store = where orders are saved
@@ -67,15 +67,22 @@ function place() {
   const num = Date.now().toString().slice(-6), d = new Date();   // unique even when many phones order
   const time = d.toTimeString().slice(0, 5);
   const o = { id: "ORD-" + num, table: +t, customer: name, phone, items, date: d.toISOString().slice(0, 10), time, total, status: 0, pay: "Pending", method: $("#om").value, note: $("#oi").value.trim() };
-  store.orders.unshift(o); store.log.unshift({ t: `New order ${o.id} from table ${t}`, at: time });
-  localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem("sg-last", o.id); localStorage.setItem("sg-sig", JSON.stringify({ sig, at: Date.now() })); localStorage.setItem("sg-table", t); table = t;
+  if (dbOn()) {                                               // send the order straight to the admin panel (online inbox)
+    try { await dbPut("orders/" + o.id, o); }
+    catch (e) { btn.disabled = false; btn.textContent = "Place order"; return toast("Could not send the order. Check your internet and try again."); }
+  } else { store.orders.unshift(o); store.log.unshift({ t: `New order ${o.id} from table ${t}`, at: time }); localStorage.setItem(KEY, JSON.stringify(store)); }
+  localStorage.setItem("sg-last", o.id); localStorage.setItem("sg-sig", JSON.stringify({ sig, at: Date.now() })); localStorage.setItem("sg-table", t); table = t;
   cart = {}; notes = {}; render(); trackView(); toast("Order placed!");
 }
 
 /* ===== Order tracking (updates when the admin changes the status) ===== */
+async function getOrder(id) {                                  // from the online inbox, or this browser if no inbox is set
+  if (dbOn()) { try { const o = await dbGet("orders/" + id); if (o) return o; } catch (e) {} }
+  return ((load() || S).orders || []).find(x => x.id === id);
+}
 function trackView() {
-  const id = localStorage.getItem("sg-last"); if (!id || !(load() || S).orders.some(x => x.id === id)) return toast("You have no orders yet");
-  const draw = () => { const o = (load() || S).orders.find(x => x.id === id); if (!o) return;
+  const id = localStorage.getItem("sg-last"); if (!id) return toast("You have no orders yet");
+  const draw = async () => { const o = await getOrder(id); if (!o) return;
     $("#sb").innerHTML = `<h3>Order ${o.id}</h3><p>Table ${o.table} · Total ${money(o.total)}</p>${o.status === 5 ? '<div class="steps"><span class="on">Rejected</span></div>' : `<div class="steps">${STEPS.map((s, i) => `<span class="${i <= o.status ? "on" : ""}">${s}</span>`).join("")}</div>`}
       <ul>${o.items.map(i => `<li>${i.qty} × ${i.name}${i.note ? ` (${i.note})` : ""}</li>`).join("")}</ul>${o.status === 0 ? '<p class="hint">Waiting for the restaurant to confirm your order...</p>' : '<p class="hint">This page updates by itself.</p>'}`; };
   openSheet(""); draw(); poll = setInterval(draw, 3000);

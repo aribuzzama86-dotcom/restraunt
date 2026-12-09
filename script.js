@@ -203,7 +203,7 @@ function foodForm(f) {
   const sel = $("#f select[name=cat]"); sel.innerHTML = S.cats.map(c => `<option value="${c.id}" ${c.id === v.cat ? "selected" : ""}>${c.name}</option>`).join("");
 }
 function setStatus(id, st) {
-  const o = S.orders.find(x => x.id === id); o.status = st; note(`${o.id} marked ${STATUS[st]}`); save(); closeModal(); render();
+  const o = S.orders.find(x => x.id === id); o.status = st; note(`${o.id} marked ${STATUS[st]}`); save(); pushOrder(o); closeModal(); render();
   toast(st === 1 ? "Order accepted" : "Order updated");
 }
 const A = {
@@ -255,7 +255,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.act === "togFood") { const f = S.foods.find(x => x.id === t.dataset.id); f.on = t.checked; save(); toast(f.name + (f.on ? " is available" : " is unavailable")); }
-  if (t.dataset.st) { const o = S.orders.find(x => x.id === t.dataset.st); o.status = +t.value; if (o.status === 4) o.pay = "Paid"; note(`${o.id} marked ${STATUS[o.status]}`); save(); render(); toast("Order status updated"); }
+  if (t.dataset.st) { const o = S.orders.find(x => x.id === t.dataset.st); o.status = +t.value; if (o.status === 4) o.pay = "Paid"; note(`${o.id} marked ${STATUS[o.status]}`); save(); pushOrder(o); render(); toast("Order status updated"); }
 });
 
 /* ===== New orders from the customer menu page arrive here (open menu.html in another tab of this browser) ===== */
@@ -269,6 +269,21 @@ window.addEventListener("storage", e => {
   known = S.orders.length; render();
   if (newOrder) { toast(`🔔 New order ${newOrder.id} from Table ${newOrder.table}`); beep(); A.viewOrder(newOrder.id); }   // order items open in the admin panel
 });
+
+/* ===== Orders from customers' phones arrive through the online inbox (config.js) ===== */
+const pushOrder = o => { if (dbOn()) dbPut("orders/" + o.id, o).catch(() => {}); };   // keeps the customer's tracking page in step
+async function syncOrders() {
+  if (!dbOn() || !document.body.classList.contains("authed")) return;
+  let data; try { data = await dbGet("orders"); } catch (e) { return; }
+  const have = new Set(S.orders.map(o => o.id));
+  const fresh = Object.values(data || {}).filter(o => o && o.id && !have.has(o.id)).sort((a, b) => (a.id < b.id ? -1 : 1));
+  if (!fresh.length) return;
+  fresh.forEach(o => S.orders.unshift(o));
+  note(`${fresh.length} new order(s) received`); known = S.orders.length; badge(); render();
+  const pending = fresh.filter(o => o.status === 0), o = pending[pending.length - 1];
+  if (o) { toast(`🔔 New order ${o.id} from Table ${o.table}`); beep(); A.viewOrder(o.id); }   // order items open in the admin panel
+}
+setInterval(syncOrders, 4000);
 
 /* ===== Admin login (browser-only demo: it hides the dashboard but is not real security) ===== */
 const hash = t => { let h = 5381; for (const c of t + "qr-salt") h = (h * 33) ^ c.charCodeAt(0); return String(h >>> 0); };
