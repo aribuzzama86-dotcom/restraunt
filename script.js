@@ -126,7 +126,7 @@ const pages = {
         $("#list").innerHTML = `<table><tr><th>Order ID</th><th>Table</th><th>Customer</th><th>Items</th><th>Date</th><th>Time</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr>${r.map(o => `<tr class="${o.status === 0 ? "new" : ""}">
           <td>${o.id}</td><td>${o.table}</td><td>${o.customer}</td><td>${o.items.map(i => i.name).join(", ")}</td><td>${o.date}</td><td>${o.time}</td><td>${money(o.total)}</td>
           <td>${bd(o.pay, o.pay === "Paid" ? 4 : 2)}</td><td>${bd(STATUS[o.status], o.status)}</td>
-          <td>${o.status === 0 ? `<button class="btn sm" data-act="confirmOrder" data-id="${o.id}">Accept</button> <button class="btn sm rd" data-act="rejectOrder" data-id="${o.id}">Reject</button> ` : ""}<select data-st="${o.id}">${STATUS.map((x, i) => `<option value="${i}" ${i === o.status ? "selected" : ""}>${x}</option>`).join("")}</select> <button class="btn sm" data-act="viewOrder" data-id="${o.id}">View</button></td></tr>`).join("") || '<tr><td colspan="10">No orders found.</td></tr>'}</table>`;
+          <td>${o.status === 0 ? `<button class="btn sm" data-act="confirmOrder" data-id="${o.id}">Accept</button> <button class="btn sm rd" data-act="rejectOrder" data-id="${o.id}">Reject</button> ` : ""}<select data-st="${o.id}">${STATUS.map((x, i) => `<option value="${i}" ${i === o.status ? "selected" : ""}>${x}</option>`).join("")}</select> <button class="btn sm" data-act="viewOrder" data-id="${o.id}">View</button>${o.status === 4 ? ` <button class="btn sm or" data-act="bill" data-id="${o.id}"><i class="fa-solid fa-print"></i> Bill</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="10">No orders found.</td></tr>'}</table>`;
       };
       $("#q").oninput = $("#fs").onchange = $("#fd").onchange = list; list();
     }
@@ -213,12 +213,94 @@ function foodForm(f) {
     Object.assign(x, { name: d.name, desc: d.desc, cat: d.cat, price: +d.price, img: d.img, veg: d.type === "Veg", on: d.avail === "Available" }); note((f ? "Updated " : "Added ") + x.name); save(); toast("Food item saved"); });
   const sel = $("#f select[name=cat]"); sel.innerHTML = S.cats.map(c => `<option value="${c.id}" ${c.id === v.cat ? "selected" : ""}>${c.name}</option>`).join("");
 }
+/* ===== Final bill: 56mm thermal receipt (ADMIN ONLY - lives in this file, never loaded by menu.html) ===== */
+const BILL_CSS = `
+.bill{width:56mm;box-sizing:border-box;padding:3mm 3mm 6mm;margin:0 auto;background:#fff;color:#000;font:11px/1.4 "Courier New",monospace}
+.bill *{color:#000;box-sizing:border-box}
+.bill h4{margin:0 0 2px;font:700 14px/1.2 "Courier New",monospace;text-align:center;text-transform:uppercase;letter-spacing:0}
+.bill .c{text-align:center}.bill .b{font-weight:700}
+.bill hr{border:0;border-top:1px dashed #000;margin:5px 0;height:0}
+.bill .r{display:flex;justify-content:space-between;gap:6px}
+.bill .r span:last-child{text-align:right;white-space:nowrap}
+.bill .it{margin-bottom:3px}.bill .nm{font-weight:700;word-break:break-word}
+.bill .tot{font-size:13px;font-weight:700}
+.billwrap{display:flex;justify-content:center;background:#2a3a40;padding:12px;border-radius:12px;max-height:60vh;overflow:auto;margin-bottom:12px}
+.billwrap .bill{box-shadow:0 6px 20px rgba(0,0,0,.5)}`;
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const amt = n => Number(n).toFixed(2);
+
+/* Builds the receipt markup (same HTML is used for the on-screen preview and the 56mm printout) */
+function billHTML(o) {
+  const st = S.set, sub = o.items.reduce((s, i) => s + i.qty * i.price, 0), tax = Math.max(0, o.total - sub), cur = st.cur || "";
+  const now = new Date(), printed = now.toLocaleDateString("en-IN") + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const qty = o.items.reduce((s, i) => s + i.qty, 0);
+  return `<div class="bill">
+    <h4>${esc(st.name)}</h4>
+    <div class="c">${esc(st.address)}</div>
+    ${st.phone ? `<div class="c">Ph: ${esc(st.phone)}</div>` : ""}
+    <hr><div class="c b">FINAL BILL</div><hr>
+    <div class="r"><span>Bill No</span><span>${esc(o.id.replace("ORD", "BILL"))}</span></div>
+    <div class="r"><span>Order</span><span>${esc(o.id)}</span></div>
+    <div class="r"><span>Table</span><span>${esc(o.table)}</span></div>
+    <div class="r"><span>Date</span><span>${esc(o.date)} ${esc(o.time)}</span></div>
+    ${o.customer ? `<div class="r"><span>Guest</span><span>${esc(o.customer)}</span></div>` : ""}
+    <hr>
+    <div class="r b"><span>Item</span><span>Amount</span></div><hr>
+    ${o.items.map(i => `<div class="it"><div class="nm">${esc(i.name)}</div><div class="r"><span>${i.qty} x ${amt(i.price)}</span><span>${amt(i.qty * i.price)}</span></div></div>`).join("")}
+    <hr>
+    <div class="r"><span>Items / Qty</span><span>${o.items.length} / ${qty}</span></div>
+    <div class="r"><span>Sub Total</span><span>${cur}${amt(sub)}</span></div>
+    <div class="r"><span>Tax (${esc(st.tax)}%)</span><span>${cur}${amt(tax)}</span></div>
+    <hr>
+    <div class="r tot"><span>TOTAL</span><span>${cur}${amt(o.total)}</span></div>
+    <hr>
+    <div class="r"><span>Payment</span><span>${esc(o.pay)}</span></div>
+    <div class="r"><span>Mode</span><span>${esc(o.method)}</span></div>
+    <hr>
+    <div class="c b">Thank you! Visit again</div>
+    <div class="c">Printed ${printed}</div>
+  </div>`;
+}
+
+/* Shows the bill preview (only for a signed-in admin) */
+function showBill(id) {
+  if (!document.body.classList.contains("authed")) return;
+  const o = S.orders.find(x => x.id === id); if (!o) return;
+  if (!$("#billcss")) { const s = document.createElement("style"); s.id = "billcss"; s.textContent = BILL_CSS; document.head.append(s); }
+  openModal("Final bill · " + o.id, `<div class="billwrap">${billHTML(o)}</div>
+    <div class="bar" style="margin:0"><button class="btn grow" data-act="printBill" data-id="${o.id}"><i class="fa-solid fa-print"></i> Print 56mm bill</button><button class="btn gh" data-act="close">Close</button></div>`);
+}
+
+/* Prints only the receipt on 56mm paper through a hidden frame (the dashboard is never printed) */
+function printBill(id) {
+  if (!document.body.classList.contains("authed")) return;
+  const o = S.orders.find(x => x.id === id); if (!o) return;
+  const f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.append(f);
+  const d = f.contentWindow.document; d.open();
+  d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(o.id)}</title><style>${BILL_CSS}
+    @page{size:56mm auto;margin:0}html,body{margin:0;padding:0;background:#fff}.bill{margin:0}</style></head><body>${billHTML(o)}</body></html>`);
+  d.close();
+  const w = f.contentWindow; let done = false;
+  w.onafterprint = () => {                 // fires when the print dialog closes
+    if (done) return; done = true;
+    setTimeout(() => { if (o.pay !== "Paid" && confirm("Was the bill printed successfully?\n\nOK = mark " + o.id + " as Paid")) markPaid(o.id); f.remove(); }, 200);
+  };
+  setTimeout(() => { w.focus(); w.print(); }, 300);
+}
+/* Payment turns to Paid only after the bill has been printed */
+function markPaid(id) {
+  const o = S.orders.find(x => x.id === id); if (!o || o.pay === "Paid") return;
+  o.pay = "Paid"; note(`${o.id} bill printed - payment marked Paid`); save(); pushOrder(o); closeModal(); render(); toast("Bill printed - payment marked Paid");
+}
+
 function setStatus(id, st) {
   const o = S.orders.find(x => x.id === id); o.status = st; note(`${o.id} marked ${STATUS[st]}`); save(); pushOrder(o); closeModal(); render();
   toast(st === 1 ? "Order accepted" : "Order updated");
 }
 const A = {
   close: closeModal,
+  bill: id => showBill(id), printBill: id => printBill(id),
   saveSite() {
     let v = $("#site").value.trim(); if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
     S.set.url = v || "https://yourrestaurant.com/menu"; save(); render(); toast("QR codes now open " + menuUrl() + "?table=N");
@@ -240,7 +322,7 @@ const A = {
   viewOrder(id) {
     const o = S.orders.find(x => x.id === id);
     openModal("Order " + o.id, `<p><b>${o.customer}</b> · ${o.phone}<br>Table ${o.table} · ${o.date} ${o.time}</p><ul class="list">${o.items.map(i => `<li>${i.qty} × ${i.name}${i.note ? ` <em>(${i.note})</em>` : ""}<small>${money(i.qty * i.price)}</small></li>`).join("")}</ul>
-      <p><b>Total (incl. tax): ${money(o.total)}</b><br>Payment: ${bd(o.pay, o.pay === "Paid" ? 4 : 2)} via ${o.method}<br>Status: ${bd(STATUS[o.status], o.status)}<br>Special instructions: ${o.note || "None"}</p>${o.status === 0 ? `<p><button class="btn sm" data-act="confirmOrder" data-id="${o.id}">Accept</button> <button class="btn sm rd" data-act="rejectOrder" data-id="${o.id}">Reject</button></p>` : ""}`);
+      <p><b>Total (incl. tax): ${money(o.total)}</b><br>Payment: ${bd(o.pay, o.pay === "Paid" ? 4 : 2)} via ${o.method}<br>Status: ${bd(STATUS[o.status], o.status)}<br>Special instructions: ${o.note || "None"}</p>${o.status === 4 ? `<p><button class="btn sm or" data-act="bill" data-id="${o.id}"><i class="fa-solid fa-print"></i> Final bill</button></p>` : ""}${o.status === 0 ? `<p><button class="btn sm" data-act="confirmOrder" data-id="${o.id}">Accept</button> <button class="btn sm rd" data-act="rejectOrder" data-id="${o.id}">Reject</button></p>` : ""}`);
   },
   addTable: () => tableForm(), editTable: id => tableForm(S.tables.find(t => t.id === id)),
   delTable: id => { if (confirm("Delete this table and its QR code?")) { S.tables = S.tables.filter(t => t.id !== id); save(); render(); toast("Table deleted"); } },
@@ -266,7 +348,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset.act === "togFood") { const f = S.foods.find(x => x.id === t.dataset.id); f.on = t.checked; save(); toast(f.name + (f.on ? " is available" : " is unavailable")); }
-  if (t.dataset.st) { const o = S.orders.find(x => x.id === t.dataset.st); o.status = +t.value; if (o.status === 4) o.pay = "Paid"; note(`${o.id} marked ${STATUS[o.status]}`); save(); pushOrder(o); render(); toast("Order status updated"); }
+  if (t.dataset.st) { const o = S.orders.find(x => x.id === t.dataset.st); const prev = o.status; o.status = +t.value; note(`${o.id} marked ${STATUS[o.status]}`); save(); pushOrder(o); render(); toast("Order status updated"); if (o.status === 4 && prev !== 4) showBill(o.id); }
 });
 
 /* ===== New orders from the customer menu page arrive here (open menu.html in another tab of this browser) ===== */
