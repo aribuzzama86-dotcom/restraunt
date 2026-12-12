@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Restaurant – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Sidebar: every button switches the page without reloading -->
+<aside id="sidebar">
+  <div class="brand"><span class="logo" id="logo"><i class="fa-solid fa-utensils"></i></span><b id="rname">My Restaurant</b></div>
+  <nav class="nav">
+    <button data-page="dashboard"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></button>
+    <button data-page="menu"><i class="fa-solid fa-burger"></i><span>Manage Menu</span></button>
+    <button data-page="categories"><i class="fa-solid fa-layer-group"></i><span>Food Categories</span></button>
+    <button data-page="orders"><i class="fa-solid fa-receipt"></i><span>Orders</span><em id="nb" class="nb" hidden>0</em></button>
+    <button data-page="tables"><i class="fa-solid fa-chair"></i><span>Table Management</span></button>
+    <button data-page="qr"><i class="fa-solid fa-qrcode"></i><span>QR Code Management</span></button>
+    <button data-page="customers"><i class="fa-solid fa-users"></i><span>Customers</span></button>
+    <button data-page="reports"><i class="fa-solid fa-chart-line"></i><span>Sales &amp; Reports</span></button>
+    <button data-page="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+    <a href="menu.html" target="_blank" rel="noopener"><i class="fa-solid fa-mobile-screen"></i><span>Customer Menu</span></a>
+    <button data-act="logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+  </nav>
+</aside>
+<div class="main">
+  <header class="top">
+    <button class="icon" data-act="toggle" aria-label="Toggle sidebar"><i class="fa-solid fa-bars"></i></button>
+    <h2 id="title">Dashboard</h2>
+    <span class="admin"><i class="fa-solid fa-circle-user"></i> <span id="aname">Admin</span></span>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="modal" class="modal"><div class="box">
+  <div class="mhead"><h3 id="mtitle"></h3><button class="icon" data-act="close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+  <div id="mbody"></div>
+</div></div>
+<div id="toast"></div>
+<!-- Admin login (shown until you sign in) -->
+<div id="login" class="login"><form id="lf" class="lbox">
+  <h2 id="lt">Admin login</h2><p id="lh" class="hint"></p>
+  <label>Username<input id="lu" required autocomplete="username"></label>
+  <label>Password<input id="lp" type="password" minlength="6" required autocomplete="current-password"></label>
+  <button class="btn">Continue</button><p id="le" class="err"></p>
+</form></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>Chart.defaults.color="#a9acc4";Chart.defaults.borderColor="rgba(243,233,216,.1)"</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="images.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
