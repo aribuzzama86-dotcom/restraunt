@@ -13,6 +13,8 @@ const STOCK = [
   [/pizza/i, "photo-1513104890138-7c749659a591"],
   [/burger/i, "photo-1568901346375-23c9450c58cd"],
   [/brownie|dessert|chocolate|cake/i, "photo-1606313564200-e75d5e30476c"],
-  [/coffee|beverage|lassi|drink/i, "photo-1461023058943-07fcbe16d735"]
+  [/coffee|beverage|lassi|drink/i, "photo-1461023058943-07fcbe16d735"],
+    [/gulab jamun/i, "photo-1605197138881-4d7b8e7c8a0b"],
+  [/chilli chicken|chili chicken/i, "photo-1603894584373-5ac82b2ae398"],
 ];
 const stock = name => { const m = STOCK.find(s => s[0].test(name || "")); return m ? U(m[1]) : ""; };
